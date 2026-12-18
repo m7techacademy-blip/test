@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance & Lacag Qabasho System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#ff8a00;
+  --orange-2:#ffb347;
+  --blue-dark:#0a1128;
+  --blue-mid:#101a3d;
+  --glass-border:rgba(255,255,255,.14);
+  --text:#eaf0ff;
+  --muted:#9aa9c9;
+  --green:#22c55e;
+  --red:#ef4444;
+  --shadow:0 8px 32px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Poppins',sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgba(255,138,0,.28), transparent 60%),
+    radial-gradient(800px 500px at 110% 10%, rgba(30,80,255,.30), transparent 60%),
+    radial-gradient(700px 600px at 50% 120%, rgba(255,138,0,.18), transparent 60%),
+    linear-gradient(160deg,#050a1c 0%, #0a1128 45%, #0d1733 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before,body::after{
+  content:"";position:fixed;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none;
+}
+body::before{width:420px;height:420px;background:rgba(255,138,0,.18);top:-120px;left:-120px;animation:float1 14s ease-in-out infinite;}
+body::after{width:480px;height:480px;background:rgba(40,90,255,.20);bottom:-160px;right:-140px;animation:float2 17s ease-in-out infinite;}
+@keyframes float1{50%{transform:translate(60px,80px) scale(1.15);}}
+@keyframes float2{50%{transform:translate(-70px,-60px) scale(1.1);}}
+
+.glass{
+  background:linear-gradient(135deg, rgba(20,34,78,.72), rgba(12,20,48,.55));
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid var(--glass-border);
+  border-radius:22px;
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+.wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:26px 18px 60px;}
+
+/* ===== HEADER — maamulka button kor buu yaalaa ===== */
+header.top{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:16px 22px;margin-bottom:26px;
+  position:sticky;top:14px;z-index:50;
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.15rem;letter-spacing:.3px}
+.brand .logo{
+  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--orange),#ff5e00);
+  box-shadow:0 0 18px rgba(255,138,0,.55);
+  font-size:1.2rem;
+}
+.brand span small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.admin-top-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:12px;cursor:pointer;
+  font-family:inherit;font-weight:600;font-size:.82rem;color:#fff;
+  background:linear-gradient(135deg,var(--orange),#ff5e00);
+  border:none;box-shadow:0 6px 18px rgba(255,138,0,.4);
+  transition:.25s cubic-bezier(.4,0,.2,1);
+}
+.admin-top-btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 26px rgba(255,138,0,.55)}
+.admin-top-btn.active{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 6px 18px rgba(239,68,68,.4)}
+
+/* ===== 2 BOXES — mar walba muuqda ===== */
+.choice-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:18px;
+  max-width:720px;margin:0 auto 26px;
+  transition:.4s cubic-bezier(.4,0,.2,1);
+}
+.choice-grid.compact{max-width:560px;gap:12px}
+.choice{
+  padding:30px 22px;text-align:center;cursor:pointer;position:relative;overflow:hidden;
+  transition:.35s cubic-bezier(.4,0,.2,1);
+}
+.choice-grid.compact .choice{padding:18px 16px}
+.choice::after{
+  content:"";position:absolute;inset:0;opacity:0;transition:.35s;
+  background:radial-gradient(circle at 50% 0%,rgba(255,138,0,.25),transparent 70%);
+}
+.choice:hover{transform:translateY(-6px) scale(1.02);border-color:rgba(255,138,0,.6);box-shadow:0 18px 45px rgba(0,0,0,.55),0 0 0 1px rgba(255,138,0,.25)}
+.choice:hover::after{opacity:1}
+.choice .big-ico{
+  width:78px;height:78px;margin:0 auto 16px;border-radius:24px;display:grid;place-items:center;
+  font-size:2rem;position:relative;z-index:2;
+  background:linear-gradient(135deg,rgba(255,138,0,.25),rgba(255,138,0,.06));
+  border:1px solid rgba(255,138,0,.4);
+  box-shadow:0 0 34px rgba(255,138,0,.28);
+  transition:.35s;
+}
+.choice-grid.compact .big-ico{width:54px;height:54px;font-size:1.4rem;border-radius:18px;margin-bottom:10px}
+.choice:hover .big-ico{transform:scale(1.1) rotate(-6deg);box-shadow:0 0 50px rgba(255,138,0,.5)}
+.choice h3{position:relative;z-index:2;font-size:1.15rem;margin-bottom:6px}
+.choice-grid.compact h3{font-size:.95rem}
+.choice p{position:relative;z-index:2;color:var(--muted);font-size:.82rem;line-height:1.6}
+.choice-grid.compact p{display:none}
+.choice.active-choice{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange),0 18px 45px rgba(0,0,0,.55)}
+
+/* ===== FINGERPRINT PANEL ===== */
+.fp-panel{padding:30px 26px;text-align:center;max-width:620px;margin:0 auto;animation:fadeUp .4s cubic-bezier(.4,0,.2,1)}
+.fp-box{
+  width:150px;height:150px;margin:0 auto 22px;border-radius:50%;
+  display:grid;place-items:center;position:relative;cursor:pointer;
+  background:radial-gradient(circle at 50% 40%,rgba(255,138,0,.18),rgba(10,17,40,.6));
+  border:2px solid rgba(255,138,0,.45);
+  transition:.35s;
+}
+.fp-box svg{width:76px;height:76px;stroke:var(--orange);fill:none;stroke-width:2;stroke-linecap:round;transition:.4s}
+.fp-box.scanning svg{animation:pulseFp .9s ease-in-out infinite}
+@keyframes pulseFp{50%{opacity:.35;transform:scale(.92)}}
+.fp-ring{
+  position:absolute;inset:-14px;border-radius:50%;border:2px solid transparent;
+  border-top-color:var(--orange);border-right-color:rgba(255,138,0,.4);
+  opacity:0;transition:.3s;
+}
+.fp-box.scanning .fp-ring{opacity:1;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fp-box.success{border-color:var(--green);box-shadow:0 0 50px rgba(34,197,94,.5)}
+.fp-box.success svg{stroke:var(--green)}
+.fp-box.error{border-color:var(--red);box-shadow:0 0 50px rgba(239,68,68,.5)}
+.fp-box.error svg{stroke:var(--red)}
+
+/* canvas fingerprint pad */
+.fp-pad-wrap{
+  margin:0 auto 20px;max-width:360px;padding:16px;border-radius:18px;
+  background:rgba(255,255,255,.04);border:1px dashed rgba(255,138,0,.4);
+}
+.fp-pad-wrap canvas{
+  width:100%;height:220px;border-radius:12px;display:block;cursor:crosshair;
+  background:radial-gradient(circle at 50% 50%, rgba(255,138,0,.08), rgba(10,17,40,.5));
+  touch-action:none;
+}
+.fp-pad-hint{font-size:.78rem;color:var(--muted);margin-top:10px}
+
+.match-bar{
+  height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px auto;max-width:360px;
+}
+.match-bar > div{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--orange),var(--orange-2));
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+}
+.match-bar.ok > div{background:linear-gradient(90deg,#22c55e,#86efac)}
+.match-bar.no > div{background:linear-gradient(90deg,#ef4444,#fca5a5)}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:7px;font-weight:500;letter-spacing:.4px}
+.field input,.field select,.field textarea{
+  width:100%;padding:13px 15px;border-radius:13px;
+  background:rgba(255,255,255,.06);border:1px solid var(--glass-border);
+  color:var(--text);font-family:inherit;font-size:.9rem;outline:none;
+  transition:.25s;
+}
+.field input:focus,.field select:focus{border-color:var(--orange);background:rgba(255,138,0,.08);box-shadow:0 0 0 4px rgba(255,138,0,.12)}
+.field select option{background:#0d1733;color:#eaf0ff}
+.section-head{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.section-head h2{font-size:1.25rem;font-weight:600}
+.section-head .sub{color:var(--muted);font-size:.82rem;width:100%;margin-top:-6px}
+.badge{
+  padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:600;
+  background:rgba(255,138,0,.16);border:1px solid rgba(255,138,0,.4);color:var(--orange-2);
+}
+
+.table-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--glass-border)}
+table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:640px}
+thead th{
+  text-align:left;padding:14px 16px;font-size:.72rem;text-transform:uppercase;letter-spacing:1px;
+  color:var(--muted);background:rgba(255,255,255,.04);font-weight:600;
+}
+tbody td{padding:14px 16px;border-top:1px solid rgba(255,255,255,.07)}
+tbody tr{transition:.2s}
+tbody tr:hover{background:rgba(255,138,0,.07)}
+.pill{padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:600;display:inline-block}
+.pill.ok{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.pill.wait{background:rgba(255,138,0,.16);color:#ffc46b;border:1px solid rgba(255,138,0,.35)}
+.pill.no{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(3,7,20,.72);backdrop-filter:blur(8px);
+  display:grid;place-items:center;z-index:100;padding:20px;
+  opacity:0;pointer-events:none;transition:.3s;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.modal{max-width:480px;width:100%;padding:30px 26px;text-align:center;transform:translateY(18px) scale(.96);transition:.35s cubic-bezier(.4,0,.2,1)}
+.overlay.show .modal{transform:translateY(0) scale(1)}
+.modal .m-ico{width:74px;height:74px;margin:0 auto 18px;border-radius:22px;display:grid;place-items:center;font-size:2rem;background:rgba(255,138,0,.16);border:1px solid rgba(255,138,0,.4)}
+.modal h3{font-size:1.15rem;margin-bottom:10px}
+.modal p{color:var(--muted);font-size:.88rem;line-height:1.7;margin-bottom:22px}
+.modal .m-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+.toast-wrap{position:fixed;top:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:12px;max-width:340px}
+.toast{
+  padding:16px 18px;border-radius:16px;font-size:.85rem;line-height:1.55;
+  background:linear-gradient(135deg,rgba(20,34,78,.92),rgba(12,20,48,.9));
+  border:1px solid rgba(255,138,0,.45);backdrop-filter:blur(14px);
+  box-shadow:0 12px 34px rgba(0,0,0,.5);
+  transform:translateX(120%);animation:slideIn .45s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes slideIn{to{transform:translateX(0)}}
+.toast .t-title{font-weight:700;color:var(--orange-2);margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.toast .t-actions{display:flex;gap:8px;margin-top:12px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:24px}
+.stat{padding:20px;text-align:center;transition:.3s}
+.stat:hover{transform:translateY(-5px)}
+.stat .n{font-size:1.9rem;font-weight:700;background:linear-gradient(135deg,var(--orange),var(--orange-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .l{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+.view{display:none;animation:fadeUp .45s cubic-bezier(.4,0,.2,1)}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.empty{text-align:center;padding:50px 20px;color:var(--muted);font-size:.9rem}
+.empty .e-ico{font-size:2.6rem;margin-bottom:14px;opacity:.5}
+.hidden{display:none!important}
+.back-link{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem;cursor:pointer;margin-bottom:18px;transition:.25s;background:none;border:none;font-family:inherit}
+.back-link:hover{color:var(--orange);transform:translateX(-4px)}
+.msg-wait{padding:26px;text-align:center}
+.msg-wait .spin{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,138,0,.2);border-top-color:var(--orange);margin:0 auto 18px;animation:spin 1s linear infinite}
+
+/* admin shell */
+.admin-shell{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start;}
+.sidenav{padding:16px;position:sticky;top:92px;}
+.sidenav h4{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin:8px 10px 12px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;cursor:pointer;
+  color:#cdd8f5;font-size:.92rem;font-weight:500;transition:.28s cubic-bezier(.4,0,.2,1);
+  border:1px solid transparent;margin-bottom:6px;
+}
+.nav-item .ico{font-size:1.05rem;width:22px;text-align:center}
+.nav-item:hover{background:rgba(255,138,0,.12);transform:translateX(4px);color:#fff}
+.nav-item.active{
+  background:linear-gradient(135deg,rgba(255,138,0,.28),rgba(255,138,0,.08));
+  border-color:rgba(255,138,0,.55);color:#fff;
+  box-shadow:0 6px 22px rgba(255,138,0,.18);
+}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 22px;border-radius:14px;border:none;cursor:pointer;
+  font-family:inherit;font-weight:600;font-size:.92rem;color:#fff;
+  background:linear-gradient(135deg,var(--orange),#ff5e00);
+  box-shadow:0 8px 24px rgba(255,138,0,.35);
+  transition:.25s cubic-bezier(.4,0,.2,1);
+}
+.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 30px rgba(255,138,0,.5)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--glass-border);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.14);box-shadow:none}
+.btn.sm{padding:9px 15px;font-size:.8rem;border-radius:11px}
+.btn.green{background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 8px 22px rgba(34,197,94,.35)}
+.btn.red{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 8px 22px rgba(239,68,68,.35)}
+
+/* hero title */
+.hero-title{text-align:center;margin-bottom:26px}
+.hero-title h1{font-size:clamp(1.4rem,3.5vw,2.1rem);font-weight:700;margin-bottom:8px}
+.hero-title h1 em{font-style:normal;background:linear-gradient(135deg,var(--orange),var(--orange-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-title p{color:var(--muted);font-size:.9rem}
+.hero-title.small h1{font-size:1.15rem}
+.hero-title.small p{font-size:.82rem}
+
+@media(max-width:820px){
+  .admin-shell{grid-template-columns:1fr}
+  .sidenav{position:static;display:flex;gap:8px;overflow-x:auto;padding:10px}
+  .sidenav h4{display:none}
+  .nav-item{white-space:nowrap;margin-bottom:0}
+  .brand{font-size:1rem}
+  header.top{position:static;}
+  .sidenav{top:0}
+}
+@media(max-width:520px){
+  .choice-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ===== HEADER (mar walba kor buu yaalaa) ===== -->
+  <header class="top glass">
+    <div class="brand">
+      <div class="logo">🎓</div>
+      <span>Smart Campus<small>Attendance & Lacag</small></span>
+    </div>
+    <button class="admin-top-btn" id="adminTopBtn" onclick="toggleAdmin()">
+      🔐 Maamulka
+    </button>
+  </header>
+
+  <!-- ===== STUDENT PORTAL ===== -->
+  <div id="studentPortal">
+    <div class="hero-title" id="heroTitle">
+      <h1>Ku <em>dooro</em> adeegga aad rabto</h1>
+      <p>Fadlan dooro Attendance ama Lacag Qabasho</p>
+    </div>
+
+    <!-- 2 BOXES — MAR WALBA MUUQDA -->
+    <div class="choice-grid" id="choiceBoxes">
+      <div class="glass choice" id="choiceAttendance" onclick="openAttendance()">
+        <div class="big-ico">🖐️</div>
+        <h3>Attendance</h3>
+        <p>Ku xir fingerprint-kaaga si aad u diiwaan geliso imaatinkaaga maanta.</p>
+      </div>
+      <div class="glass choice" id="choicePayment" onclick="openPayment()">
+        <div class="big-ico">💳</div>
+        <h3>Lacag Qabasho</h3>
+        <p>Ku xir fingerprint-kaaga si aad u dirto codsiga lacag qabashada.</p>
+      </div>
+    </div>
+
+    <!-- FINGERPRINT PANEL (hoose — 2 box waxay sii joogaan kor) -->
+    <div id="fpPanel" class="glass fp-panel hidden">
+      <h2 id="fpTitle" style="margin-bottom:8px">🖐️ Saar Finger-kaaga</h2>
+      <p id="fpSubtitle" style="color:var(--muted);font-size:.86rem;margin-bottom:24px">Saar fingerprint-kaaga pad-ka hoose</p>
+
+      <div class="fp-pad-wrap" id="studentPadWrap">
+        <canvas id="studentFpCanvas" width="360" height="220"></canvas>
+        <div class="fp-pad-hint">🖐️ Saar (riix oo jiid) fingerprint-kaaga screen-ka</div>
+      </div>
+
+      <div class="match-bar" id="matchBar"><div></div></div>
+      <p id="fpStatus" style="margin-top:6px;font-size:.86rem;color:var(--muted)">Sug... saar fingerprint-kaaga</p>
+
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn sm ghost" onclick="clearStudentPad()">↺ Nadiifi</button>
+        <button class="btn sm ghost" onclick="closeFpPanel()">✕ Xir</button>
+      </div>
+
+      <div id="waitMsg" class="msg-wait hidden">
+        <div class="spin"></div>
+        <h3 style="margin-bottom:8px">Sug maamulka</h3>
+        <p style="color:var(--muted);font-size:.86rem">Maamulka ayaa xaqiijinaya lacagtaada. Fadlan sug...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN LOGIN ===== -->
+  <div id="adminLogin" class="hidden">
+    <div class="glass" style="max-width:420px;margin:40px auto;padding:36px 30px;text-align:center">
+      <div class="big-ico" style="width:70px;height:70px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;font-size:1.8rem;background:rgba(255,138,0,.16);border:1px solid rgba(255,138,0,.4)">🔐</div>
+      <h2 style="margin-bottom:8px">Maamulka Login</h2>
+      <p style="color:var(--muted);font-size:.84rem;margin-bottom:24px">Geli user name iyo password-kaaga</p>
+      <div class="field" style="margin-bottom:14px">
+        <input id="adminUser" placeholder="User name" autocomplete="off">
+      </div>
+      <div class="field" style="margin-bottom:20px">
+        <input id="adminPass" type="password" placeholder="Password">
+      </div>
+      <button class="btn" style="width:100%" onclick="adminLogin()">🔓 Gal</button>
+      <p id="loginErr" style="color:#fca5a5;font-size:.8rem;margin-top:12px" class="hidden">User ama password khaldan</p>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN PORTAL ===== -->
+  <div id="adminPortal" class="admin-shell hidden">
+    <nav class="glass sidenav">
+      <h4>Maamulka</h4>
+      <div class="nav-item active" data-view="viewRegister" onclick="switchAdminView('viewRegister',this)">
+        <span class="ico">📝</span> Diiwaan gali arday
+      </div>
+      <div class="nav-item" data-view="viewAttendance" onclick="switchAdminView('viewAttendance',this)">
+        <span class="ico">📋</span> Arag attendance
+      </div>
+      <div class="nav-item" data-view="viewPayment" onclick="switchAdminView('viewPayment',this)">
+        <span class="ico">💰</span> Lacag qabasho
+      </div>
+      <div class="nav-item" data-view="viewStudents" onclick="switchAdminView('viewStudents',this)">
+        <span class="ico">👥</span> Dhamaan ardayda
+      </div>
+      <div class="nav-item" onclick="adminLogout()">
+        <span class="ico">🚪</span> Ka bax
+      </div>
+    </nav>
+
+    <main>
+      <section id="viewRegister" class="view active">
+        <div class="glass" style="padding:26px">
+          <div class="section-head">
+            <h2>📝 Diiwaan gali arday cusub</h2>
+            <span class="badge">Form</span>
+            <div class="sub">Buuxi xogta ardayga oo duub fingerprint-kiisa gaar ah</div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Magaca ardayga</label><input id="regName" placeholder="Magaca buuxa"></div>
+            <div class="field"><label>Fasalka</label>
+              <select id="regClass">
+                <option value="">-- Dooro fasalka --</option>
+                <option>FCS</option><option>GRAPHIC DESIGN</option><option>VIDEO EDITING</option>
+                <option>HARDWARE AND SOFTWARE</option><option>BASIC COMPUTER</option>
+                <option>NETWORKING</option><option>OPERATING SYSTEM</option><option>OTHERS</option>
+              </select>
+            </div>
+            <div class="field"><label>Numberka ardayga</label><input id="regNumber" placeholder="Tusaale: 0612345678"></div>
+            <div class="field"><label>ID ardayga</label><input id="regId" placeholder="Tusaale: STD-001"></div>
+          </div>
+
+          <div style="margin-top:22px">
+            <label style="display:block;font-size:.78rem;color:var(--muted);margin-bottom:10px;font-weight:500">
+              🖐️ Fingerprint-ka ardayga (gaar ah — arday kasta fingerprint u gaar ah)
+            </label>
+            <div class="fp-pad-wrap" style="margin:0 0 12px 0;max-width:420px">
+              <canvas id="regFpCanvas" width="420" height="220"></canvas>
+              <div class="fp-pad-hint">🖐️ Saar (riix oo jiid) fingerprint-ka ardayga halkan</div>
+            </div>
+            <div class="match-bar" id="regMatchBar"><div></div></div>
+            <p id="regFpStatus" style="margin-top:6px;font-size:.8rem;color:var(--muted)">Wali lama duubin fingerprint-ka</p>
+          </div>
+
+          <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn" onclick="saveStudent()">💾 Save</button>
+            <button class="btn ghost" onclick="resetRegForm()">↺ Nadiifi</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="viewAttendance" class="view">
+        <div class="glass" style="padding:26px">
+          <div class="section-head">
+            <h2>📋 Arag attendance</h2>
+            <span class="badge" id="attCountBadge">0</span>
+            <div class="sub">Dooro maalinta iyo date-ka</div>
+          </div>
+          <div class="form-grid" style="margin-bottom:22px">
+            <div class="field"><label>Dooro maalinta</label>
+              <select id="attDay" onchange="filterAttendance()">
+                <option value="">-- Maalinta --</option>
+                <option>Isniin</option><option>Talaado</option><option>Arbaco</option>
+                <option>Khamiis</option><option>Jimco</option><option>Sabti</option><option>Axad</option>
+              </select>
+            </div>
+            <div class="field"><label>Dooro date-ka</label><input type="date" id="attDate" onchange="filterAttendance()"></div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <button class="btn ghost" style="width:100%" onclick="clearAttFilter()">↺ Clear filter</button>
+            </div>
+          </div>
+          <div id="attTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="viewPayment" class="view">
+        <div class="glass" style="padding:26px">
+          <div class="section-head">
+            <h2>💰 Lacag qabasho</h2>
+            <span class="badge" id="payCountBadge">0</span>
+            <div class="sub">Dooro fasalka si aad u aragto cidda lacagta dhiibtay iyo cidda aan weli dhiibin</div>
+          </div>
+          <div class="form-grid" style="margin-bottom:22px">
+            <div class="field"><label>Dooro fasalka</label>
+              <select id="payClass" onchange="renderPaymentView()">
+                <option value="">-- Dooro fasalka --</option>
+                <option>FCS</option><option>GRAPHIC DESIGN</option><option>VIDEO EDITING</option>
+                <option>HARDWARE AND SOFTWARE</option><option>BASIC COMPUTER</option>
+                <option>NETWORKING</option><option>OPERATING SYSTEM</option><option>OTHERS</option>
+              </select>
+            </div>
+          </div>
+          <div class="stats" id="payStats"></div>
+          <div id="payTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="viewStudents" class="view">
+        <div class="glass" style="padding:26px">
+          <div class="section-head">
+            <h2>👥 Dhamaan ardayda</h2>
+            <span class="badge" id="stuCountBadge">0</span>
+            <div class="sub">Double-click xogta si aad u edit-gareyso, ama riix Delete si aad u tirtirto</div>
+          </div>
+          <div id="stuTableWrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="glass modal" id="modalBox"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   DATA LAYER
+   ============================================================ */
+const DB = {
+  students: JSON.parse(localStorage.getItem('sc_students') || '[]'),
+  attendance: JSON.parse(localStorage.getItem('sc_attendance') || '[]'),
+  payments: JSON.parse(localStorage.getItem('sc_payments') || '[]'),
+  pendingPayments: JSON.parse(localStorage.getItem('sc_pending') || '[]'),
+  save(){
+    localStorage.setItem('sc_students', JSON.stringify(this.students));
+    localStorage.setItem('sc_attendance', JSON.stringify(this.attendance));
+    localStorage.setItem('sc_payments', JSON.stringify(this.payments));
+    localStorage.setItem('sc_pending', JSON.stringify(this.pendingPayments));
+    syncToRemote();
+  }
+};
+
+function syncToRemote(){
+  const payload = {
+    students: DB.students.map(s=>({...s, fpTemplate: undefined})),
+    attendance: DB.attendance,
+    payments: DB.payments,
+    pending: DB.pendingPayments,
+    syncedAt: new Date().toISOString()
+  };
+  console.log('📡 [SYNC → remote website]', payload);
+  localStorage.setItem('sc_remote_sync', JSON.stringify(payload));
+}
+
+window.addEventListener('storage', e=>{
+  if(e.key === 'sc_remote_sync'){
+    try{
+      const remote = JSON.parse(e.newValue);
+      if(remote){
+        DB.attendance = remote.attendance || [];
+        DB.payments = remote.payments || [];
+        DB.pendingPayments = remote.pending || [];
+        if(isAdminLoggedIn()) refreshAllAdminViews();
+      }
+    }catch(err){}
+  }
+});
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+let currentMode = null;
+let currentStudent = null;
+let regFpTemplate = null;
+let studentMatching = false;
+
+function nowDate(){ return new Date().toISOString().split('T')[0]; }
+function nowTime(){ return new Date().toLocaleTimeString('so-SO',{hour:'2-digit',minute:'2-digit'}); }
+function dayName(){ return ['Axad','Isniin','Talaado','Arbaco','Khamiis','Jimco','Sabti'][new Date().getDay()]; }
+
+function toast(title, body, actions){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<div class="t-title">${title}</div><div>${body}</div>`;
+  if(actions){
+    const a = document.createElement('div');
+    a.className = 't-actions';
+    actions.forEach(act=>{
+      const b = document.createElement('button');
+      b.className = 'btn sm ' + (act.cls||'');
+      b.textContent = act.label;
+      b.onclick = ()=>{ act.fn(); t.remove(); };
+      a.appendChild(b);
+    });
+    t.appendChild(a);
+  }
+  $('toastWrap').appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(120%)'; setTimeout(()=>t.remove(),400); }, actions ? 15000 : 5000);
+}
+
+function openModal(html){ $('modalBox').innerHTML = html; $('overlay').classList.add('show'); }
+function closeModal(){ $('overlay').classList.remove('show'); }
+$('overlay').addEventListener('click', e=>{ if(e.target === $('overlay')) closeModal(); });
+
+/* ============================================================
+   FINGERPRINT ENGINE
+   ============================================================ */
+class FingerprintPad {
+  constructor(canvas, opts={}){
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.drawing = false;
+    this.strokes = [];
+    this.currentStroke = [];
+    this.opts = opts;
+    this._bind();
+    this._clear();
+  }
+  _bind(){
+    const c = this.canvas;
+    const down = e=>{ e.preventDefault(); this.drawing = true; this.currentStroke = []; this._addPoint(this._pos(e)); };
+    const move = e=>{ if(!this.drawing) return; e.preventDefault(); this._addPoint(this._pos(e)); };
+    const up = e=>{
+      if(!this.drawing) return;
+      this.drawing = false;
+      if(this.currentStroke.length > 2) this.strokes.push(this.currentStroke.slice());
+      if(this.opts.onStrokeEnd) this.opts.onStrokeEnd(this);
+    };
+    c.addEventListener('mousedown', down);
+    c.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+    c.addEventListener('touchstart', down, {passive:false});
+    c.addEventListener('touchmove', move, {passive:false});
+    c.addEventListener('touchend', up, {passive:false});
+  }
+  _pos(e){
+    const r = this.canvas.getBoundingClientRect();
+    const scaleX = this.canvas.width / r.width;
+    const scaleY = this.canvas.height / r.height;
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    return { x: cx * scaleX, y: cy * scaleY };
+  }
+  _addPoint(p){ this.currentStroke.push(p); this._drawSegment(p); }
+  _drawSegment(p){
+    const ctx = this.ctx;
+    ctx.strokeStyle = 'rgba(255,138,0,.85)';
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(255,138,0,.6)'; ctx.shadowBlur = 8;
+    const arr = this.currentStroke;
+    if(arr.length < 2) return;
+    const prev = arr[arr.length-2];
+    ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  }
+  _clear(){
+    const ctx = this.ctx;
+    ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
+    ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
+    for(let i=0;i<this.canvas.width;i+=30){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,this.canvas.height); ctx.stroke(); }
+    for(let i=0;i<this.canvas.height;i+=30){ ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(this.canvas.width,i); ctx.stroke(); }
+  }
+  clear(){ this.strokes = []; this.currentStroke = []; this.drawing = false; this._clear(); }
+  getTemplate(){
+    if(this.strokes.length === 0) return null;
+    const allPoints = this.strokes.flat();
+    if(allPoints.length < 6) return null;
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    allPoints.forEach(p=>{
+      if(p.x<minX)minX=p.x; if(p.y<minY)minY=p.y;
+      if(p.x>maxX)maxX=p.x; if(p.y>maxY)maxY=p.y;
+    });
+    const w = Math.max(1,maxX-minX), h = Math.max(1,maxY-minY);
+    const norm = allPoints.map(p=>({ x:+((p.x-minX)/w).toFixed(3), y:+((p.y-minY)/h).toFixed(3) }));
+    const resampled = this._resample(norm, 60);
+    return { points: resampled, strokeCount: this.strokes.length, rawCount: allPoints.length };
+  }
+  _resample(points, targetCount){
+    if(points.length === 0) return [];
+    const result = [];
+    const step = (points.length - 1) / (targetCount - 1);
+    for(let i=0;i<targetCount;i++){
+      const idx = Math.round(i * step);
+      result.push(points[Math.min(idx, points.length-1)]);
+    }
+    return result;
+  }
+  static similarity(a, b){
+    if(!a || !b) return 0;
+    if(a.points.length !== b.points.length) return 0;
+    let sum = 0;
+    for(let i=0;i<a.points.length;i++){
+      const dx = a.points[i].x - b.points[i].x;
+      const dy = a.points[i].y - b.points[i].y;
+      sum += Math.sqrt(dx*dx + dy*dy);
+    }
+    const avgDist = sum / a.points.length;
+    const sim = Math.max(0, 1 - avgDist / 1.0);
+    const strokeSim = 1 - Math.min(1, Math.abs(a.strokeCount - b.strokeCount) / 5);
+    return +(sim * 0.8 + strokeSim * 0.2).toFixed(3);
+  }
+}
+
+let studentPad, regPad;
+function initPads(){
+  studentPad = new FingerprintPad($('studentFpCanvas'), {
+    onStrokeEnd: ()=> setTimeout(()=>evaluateStudentFingerprint(), 250)
+  });
+  regPad = new FingerprintPad($('regFpCanvas'), {
+    onStrokeEnd: ()=> updateRegFpStatus()
+  });
+}
+function clearStudentPad(){
+  studentPad.clear();
+  setMatchBar('matchBar', 0, null);
+  $('fpStatus').textContent = 'Sug... saar fingerprint-kaaga';
+  $('fpStatus').style.color = '';
+}
+
+/* ============================================================
+   STUDENT PORTAL
+   ============================================================ */
+function openAttendance(){
+  currentMode = 'attendance';
+  showFingerprintPanel('🖐️ Attendance', 'Saar fingerprint-kaaga si aad u diiwaan geliso imaatinkaaga');
+  $('choiceAttendance').classList.add('active-choice');
+  $('choicePayment').classList.remove('active-choice');
+}
+function openPayment(){
+  currentMode = 'payment';
+  showFingerprintPanel('💳 Lacag Qabasho', 'Saar fingerprint-kaaga si aad u dirto codsiga lacag qabashada');
+  $('choicePayment').classList.add('active-choice');
+  $('choiceAttendance').classList.remove('active-choice');
+}
+function showFingerprintPanel(title, subtitle){
+  // 2 box yar — laakiin mar walba muuqda
+  $('choiceBoxes').classList.add('compact');
+  $('heroTitle').classList.add('small');
+  $('heroTitle').innerHTML = `<h1>🖐️ <em>Fingerprint</em></h1><p>${subtitle}</p>`;
+  $('fpPanel').classList.remove('hidden');
+  $('fpTitle').textContent = title;
+  $('fpSubtitle').textContent = subtitle;
+  $('waitMsg').classList.add('hidden');
+  $('studentPadWrap').classList.remove('hidden');
+  $('matchBar').classList.remove('hidden','ok','no');
+  document.querySelector('#matchBar > div').style.width = '0%';
+  $('fpStatus').textContent = 'Sug... saar fingerprint-kaaga';
+  $('fpStatus').style.display = 'block';
+  $('fpStatus').style.color = '';
+  currentStudent = null;
+  if(studentPad) studentPad.clear();
+}
+
+function closeFpPanel(){
+  $('fpPanel').classList.add('hidden');
+  $('choiceBoxes').classList.remove('compact');
+  $('heroTitle').classList.remove('small');
+  $('heroTitle').innerHTML = `<h1>Ku <em>dooro</em> adeegga aad rabto</h1><p>Fadlan dooro Attendance ama Lacag Qabasho</p>`;
+  $('choiceAttendance').classList.remove('active-choice');
+  $('choicePayment').classList.remove('active-choice');
+  currentStudent = null;
+  currentMode = null;
+  if(studentPad) studentPad.clear();
+}
+
+function setMatchBar(id, pct, cls){
+  const bar = $(id);
+  bar.classList.remove('ok','no');
+  if(cls) bar.classList.add(cls);
+  document.querySelector('#'+id+' > div').style.width = (pct*100) + '%';
+}
+
+function evaluateStudentFingerprint(){
+  if(studentMatching) return;
+  if(!studentPad) return;
+  if(DB.students.length === 0){
+    $('fpStatus').textContent = '⚠️ Ma jiro arday la diiwaan geliyay.';
+    return;
+  }
+  const template = studentPad.getTemplate();
+  if(!template) return;
+
+  studentMatching = true;
+  $('fpStatus').textContent = '🔍 Barbardhigaya fingerprint-ka...';
+  setMatchBar('matchBar', 0.3, null);
+
+  setTimeout(()=>{
+    let best = { student: null, score: 0 };
+    DB.students.forEach(s=>{
+      if(!s.fpTemplate) return;
+      const score = FingerprintPad.similarity(template, s.fpTemplate);
+      if(score > best.score) best = { student: s, score };
+    });
+
+    const THRESHOLD = 0.75;
+    if(best.student && best.score >= THRESHOLD){
+      currentStudent = best.student;
+      setMatchBar('matchBar', best.score, 'ok');
+      $('fpStatus').innerHTML = `✅ Waa la aqoonsaday: <b>${best.student.name}</b> — ${best.student.class} (${(best.score*100).toFixed(0)}%)`;
+      $('fpStatus').style.color = '#86efac';
+      studentMatching = false;
+      setTimeout(()=>processScan(best.student), 1200);
+    } else {
+      setMatchBar('matchBar', best.score || 0, 'no');
+      $('fpStatus').innerHTML = `❌ Fingerprint-kan lama aqoonsan. Fadlan isku day mar kale.`;
+      $('fpStatus').style.color = '#fca5a5';
+      studentMatching = false;
+      setTimeout(()=>{
+        if(!currentStudent){
+          studentPad.clear();
+          setMatchBar('matchBar', 0, null);
+          $('fpStatus').textContent = 'Sug... saar fingerprint-kaaga';
+          $('fpStatus').style.color = '';
+        }
+      }, 2200);
+    }
+  }, 900);
+}
+
+function processScan(student){
+  if(currentMode === 'attendance'){
+    const rec = {
+      id: 'ATT-' + Date.now(), studentId: student.id,
+      name: student.name, class: student.class,
+      date: nowDate(), time: nowTime(), day: dayName()
+    };
+    DB.attendance.push(rec); DB.save();
+    console.log('📡 Attendance sent to admin website:', rec);
+    toast('✅ Attendance la diiwaan geliyay',
+      `<b>${student.name}</b> (${student.class})<br>Saacadda: ${rec.time}<br>Taariikhda: ${rec.date}`);
+    setTimeout(()=>closeFpPanel(), 2200);
+  }
+
+  if(currentMode === 'payment'){
+    const req = {
+      id: 'PAY-' + Date.now(), studentId: student.id,
+      name: student.name, class: student.class, number: student.number,
+      date: nowDate(), time: nowTime(), status: 'pending'
+    };
+    DB.pendingPayments.push(req); DB.save();
+    console.log('📡 Payment request sent to admin:', req);
+
+    $('studentPadWrap').classList.add('hidden');
+    $('matchBar').classList.add('hidden');
+    $('fpStatus').style.display = 'none';
+    $('waitMsg').classList.remove('hidden');
+    notifyAdminPayment(req);
+  }
+}
+
+/* ============================================================
+   ADMIN AUTH
+   ============================================================ */
+const ADMIN_USER = 'mohan';
+const ADMIN_PASS = '123';
+function isAdminLoggedIn(){ return sessionStorage.getItem('sc_admin') === '1'; }
+
+function toggleAdmin(){
+  // Haddii admin login / portal furan yahay -> iska xir
+  if(!$('adminPortal').classList.contains('hidden')){
+    adminLogout();
+    return;
+  }
+  if(!$('adminLogin').classList.contains('hidden')){
+    $('adminLogin').classList.add('hidden');
+    $('studentPortal').classList.remove('hidden');
+    $('adminTopBtn').textContent = '🔐 Maamulka';
+    $('adminTopBtn').classList.remove('active');
+    return;
+  }
+  // Fur login
+  $('studentPortal').classList.add('hidden');
+  $('adminLogin').classList.remove('hidden');
+  $('adminTopBtn').textContent = '← Ardayga';
+  $('adminTopBtn').classList.add('active');
+}
+
+function adminLogin(){
+  const u = $('adminUser').value.trim().toLowerCase();
+  const p = $('adminPass').value;
+  if(u === ADMIN_USER && p === ADMIN_PASS){
+    sessionStorage.setItem('sc_admin','1');
+    showAdminPortal();
+  } else {
+    $('loginErr').classList.remove('hidden');
+  }
+}
+function adminLogout(){
+  sessionStorage.removeItem('sc_admin');
+  $('adminPortal').classList.add('hidden');
+  $('adminLogin').classList.add('hidden');
+  $('studentPortal').classList.remove('hidden');
+  $('adminTopBtn').textContent = '🔐 Maamulka';
+  $('adminTopBtn').classList.remove('active');
+  closeFpPanel();
+}
+function showAdminPortal(){
+  $('studentPortal').classList.add('hidden');
+  $('adminLogin').classList.add('hidden');
+  $('adminPortal').classList.remove('hidden');
+  $('adminTopBtn').textContent = '🚪 Ka bax';
+  $('adminTopBtn').classList.add('active');
+  refreshAllAdminViews();
+}
+
+/* ============================================================
+   ADMIN VIEWS
+   ============================================================ */
+function switchAdminView(viewId, el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $(viewId).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  refreshAllAdminViews();
+}
+function refreshAllAdminViews(){
+  filterAttendance();
+  renderPaymentView();
+  renderStudentsTable();
+}
+
+/* ---------- REGISTER ---------- */
+function updateRegFpStatus(){
+  const t = regPad.getTemplate();
+  if(t){
+    regFpTemplate = t;
+    $('regFpStatus').textContent = `✅ Fingerprint-ka waa la duubay (${t.strokeCount} strokes, ${t.points.length} points)`;
+    $('regFpStatus').style.color = '#86efac';
+    setMatchBar('regMatchBar', 1, 'ok');
+  } else {
+    $('regFpStatus').textContent = 'Wali lama duubin fingerprint-ka (ku dar strokes)';
+    $('regFpStatus').style.color = '';
+    setMatchBar('regMatchBar', 0, null);
+  }
+}
+
+function saveStudent(){
+  const name = $('regName').value.trim();
+  const cls = $('regClass').value;
+  const number = $('regNumber').value.trim();
+  const id = $('regId').value.trim();
+
+  if(!name || !cls || !number || !id){
+    toast('⚠️ Xog dhiman', 'Fadlan buuxi dhammaan xogta ardayga.'); return;
+  }
+  if(!regFpTemplate){
+    toast('⚠️ Fingerprint ma jiro', 'Fadlan saar fingerprint-ka ardayga ka hor intaadan save-gareyn.'); return;
+  }
+  if(DB.students.some(s=>s.id === id)){
+    toast('⚠️ ID already jira', 'Arday ID-gan hore ayaa loo isticmaalay.'); return;
+  }
+
+  let duplicate = null;
+  for(const s of DB.students){
+    if(!s.fpTemplate) continue;
+    const sim = FingerprintPad.similarity(regFpTemplate, s.fpTemplate);
+    if(sim >= 0.92){ duplicate = { s, sim }; break; }
+  }
+  if(duplicate){
+    toast('⚠️ Fingerprint-ka la mid ah',
+      `Fingerprint-kani wuxuu u dhow yahay <b>${duplicate.s.name}</b>. Fadlan isticmaal fingerprint kale.`);
+    return;
+  }
+
+  const student = {
+    name, class: cls, number, id,
+    fpTemplate: regFpTemplate,
+    registeredAt: new Date().toISOString()
+  };
+  DB.students.push(student); DB.save();
+  toast('✅ Arday la diiwaan geliyay',
+    `<b>${name}</b> (${cls}) si guul leh ayaa loo kaydiyay. Fingerprint-kiisa waa gaar.`);
+  resetRegForm();
+  renderStudentsTable();
+}
+
+function resetRegForm(){
+  $('regName').value = ''; $('regClass').value = '';
+  $('regNumber').value = ''; $('regId').value = '';
+  regFpTemplate = null;
+  if(regPad) regPad.clear();
+  $('regFpStatus').textContent = 'Wali lama duubin fingerprint-ka';
+  $('regFpStatus').style.color = '';
+  setMatchBar('regMatchBar', 0, null);
+}
+
+/* ---------- ATTENDANCE ---------- */
+function filterAttendance(){
+  const day = $('attDay').value;
+  const date = $('attDate').value;
+  let list = DB.attendance.slice().reverse();
+  if(day) list = list.filter(a=>a.day === day);
+  if(date) list = list.filter(a=>a.date === date);
+  $('attCountBadge').textContent = list.length;
+  if(list.length === 0){
+    $('attTableWrap').innerHTML = `<div class="empty"><div class="e-ico">📋</div>Ma jiro attendance la diiwaan geliyay maalintan.</div>`;
+    return;
+  }
+  let html = `<div class="table-wrap"><table><thead><tr>
+    <th>#</th><th>Magaca</th><th>Fasalka</th><th>Maalinta</th><th>Date</th><th>Saacadda</th>
+  </tr></thead><tbody>`;
+  list.forEach((a,i)=>{
+    html += `<tr>
+      <td>${i+1}</td>
+      <td><b>${a.name}</b></td>
+      <td><span class="pill ok">${a.class}</span></td>
+      <td>${a.day}</td>
+      <td>${a.date}</td>
+      <td>${a.time}</td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  $('attTableWrap').innerHTML = html;
+}
+function clearAttFilter(){ $('attDay').value=''; $('attDate').value=''; filterAttendance(); }
+
+/* ---------- PAYMENT ---------- */
+function renderPaymentView(){
+  const cls = $('payClass').value;
+  if(!cls){
+    $('payStats').innerHTML = '';
+    $('payTableWrap').innerHTML = `<div class="empty"><div class="e-ico">💰</div>Dooro fasalka si aad u aragto lacag qabashada.</div>`;
+    $('payCountBadge').textContent = '0'; return;
+  }
+  const studentsInClass = DB.students.filter(s=>s.class === cls);
+  const paidIds = new Set(DB.payments.filter(p=>p.class === cls).map(p=>p.studentId));
+  const paid = studentsInClass.filter(s=>paidIds.has(s.id));
+  const unpaid = studentsInClass.filter(s=>!paidIds.has(s.id));
+  $('payCountBadge').textContent = studentsInClass.length;
+
+  $('payStats').innerHTML = `
+    <div class="glass stat"><div class="n">${studentsInClass.length}</div><div class="l">Dhamaan ardayda</div></div>
+    <div class="glass stat"><div class="n" style="background:linear-gradient(135deg,#22c55e,#86efac);-webkit-background-clip:text;background-clip:text;color:transparent">${paid.length}</div><div class="l">Lacagta dhiibtay</div></div>
+    <div class="glass stat"><div class="n" style="background:linear-gradient(135deg,#ef4444,#fca5a5);-webkit-background-clip:text;background-clip:text;color:transparent">${unpaid.length}</div><div class="l">Aan weli dhiibin</div></div>
+  `;
+
+  let html = '';
+  if(studentsInClass.length === 0){
+    html = `<div class="empty"><div class="e-ico">👥</div>Ma jiro arday fasalkan ku jira.</div>`;
+  } else {
+    html = `<div class="table-wrap"><table><thead><tr>
+      <th>#</th><th>Magaca</th><th>Numberka</th><th>ID</th><th>Xaaladda</th><th>Ficil</th>
+    </tr></thead><tbody>`;
+    studentsInClass.forEach((s,i)=>{
+      const isPaid = paidIds.has(s.id);
+      html += `<tr>
+        <td>${i+1}</td>
+        <td><b>${s.name}</b></td>
+        <td>${s.number}</td>
+        <td>${s.id}</td>
+        <td>${isPaid ? `<span class="pill ok">✅ Dhiibtay</span>` : `<span class="pill wait">⏳ Ma dhiibin</span>`}</td>
+        <td>${isPaid
+          ? `<button class="btn sm ghost" onclick="unmarkPaid('${s.id}')">↺</button>`
+          : `<button class="btn sm green" onclick="markPaid('${s.id}')">✅ Haa</button>`}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+  $('payTableWrap').innerHTML = html;
+
+  const pending = DB.pendingPayments.filter(p=>p.class === cls);
+  if(pending.length > 0){
+    let phtml = `<div style="margin-top:22px"><h3 style="font-size:.95rem;margin-bottom:12px">🔔 Codsiyada sugaya (${pending.length})</h3><div class="table-wrap"><table><thead><tr>
+      <th>Magaca</th><th>Fasalka</th><th>Numberka</th><th>Date</th><th>Saacadda</th><th>Ficil</th>
+    </tr></thead><tbody>`;
+    pending.forEach(p=>{
+      phtml += `<tr>
+        <td><b>${p.name}</b></td><td>${p.class}</td><td>${p.number}</td><td>${p.date}</td><td>${p.time}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn sm green" onclick="confirmPending('${p.id}',true)">✅ Haa waan haya</button>
+          <button class="btn sm red" onclick="confirmPending('${p.id}',false)">❌ Maya ma hayo</button>
+        </td>
+      </tr>`;
+    });
+    phtml += `</tbody></table></div></div>`;
+    $('payTableWrap').innerHTML += phtml;
+  }
+}
+
+function markPaid(studentId){
+  const s = DB.students.find(x=>x.id === studentId); if(!s) return;
+  DB.payments.push({ id:'PAY-'+Date.now(), studentId:s.id, name:s.name, class:s.class, date:nowDate(), time:nowTime() });
+  DB.save(); renderPaymentView();
+  toast('✅ Lacag la xaqiijiyay', `<b>${s.name}</b> lacagta waa la helay.`);
+}
+function unmarkPaid(studentId){
+  DB.payments = DB.payments.filter(p=>p.studentId !== studentId);
+  DB.save(); renderPaymentView();
+}
+
+function confirmPending(pendingId, approved){
+  const req = DB.pendingPayments.find(p=>p.id === pendingId); if(!req) return;
+  DB.pendingPayments = DB.pendingPayments.filter(p=>p.id !== pendingId);
+  if(approved){
+    DB.payments.push({ id:'PAY-'+Date.now(), studentId:req.studentId, name:req.name, class:req.class, date:nowDate(), time:nowTime() });
+    toast('✅ Lacag la xaqiijiyay', `<b>${req.name}</b> — maamulka waa helay lacagta.`);
+  } else {
+    toast('❌ Lacag la diiday', `<b>${req.name}</b> — maamulka ma hayo lacagta.`);
+  }
+  DB.save(); renderPaymentView();
+
+  const result = approved
+    ? `✅ Maamulka ayaa xaqiijiyay lacagtaada. Mahadsanid!`
+    : `❌ Maamulka ma hayo lacagta. Fadlan la xiriir maamulka.`;
+  localStorage.setItem('sc_payment_result', JSON.stringify({ studentId: req.studentId, result, at: Date.now() }));
+  window.dispatchEvent(new StorageEvent('storage', {
+    key:'sc_payment_result', newValue: localStorage.getItem('sc_payment_result')
+  }));
+}
+
+function notifyAdminPayment(req){
+  if(isAdminLoggedIn()){
+    toast('🔔 Codsi lacag qabasho',
+      `<b>${req.name}</b><br>Fasalka: ${req.class}<br>Date: ${req.date} — ${req.time}<br>Numberka: ${req.number}`,
+      [
+        { label:'✅ Haa waan haya', cls:'green', fn: ()=>confirmPending(req.id, true) },
+        { label:'❌ Maya ma hayo', cls:'red', fn: ()=>confirmPending(req.id, false) }
+      ]
+    );
+  }
+}
+
+window.addEventListener('storage', e=>{
+  if(e.key === 'sc_payment_result' && e.newValue){
+    try{
+      const res = JSON.parse(e.newValue);
+      if(res.studentId === (currentStudent && currentStudent.id)){
+        $('waitMsg').classList.add('hidden');
+        $('fpStatus').style.display = 'block';
+        $('fpStatus').textContent = res.result;
+        toast(res.result.startsWith('✅') ? '✅ Xaqiijin' : '❌ Diirad', res.result);
+      }
+    }catch(err){}
+  }
+});
+
+/* ---------- ALL STUDENTS ---------- */
+function renderStudentsTable(){
+  const list = DB.students;
+  $('stuCountBadge').textContent = list.length;
+  if(list.length === 0){
+    $('stuTableWrap').innerHTML = `<div class="empty"><div class="e-ico">👥</div>Ma jiro arday la diiwaan geliyay.</div>`;
+    return;
+  }
+  let html = `<div class="table-wrap"><table><thead><tr>
+    <th>#</th><th>Magaca</th><th>Fasalka</th><th>Numberka</th><th>ID</th><th>Fingerprint</th><th>Ficil</th>
+  </tr></thead><tbody>`;
+  list.forEach((s,i)=>{
+    html += `<tr ondblclick="editStudent('${s.id}')" style="cursor:pointer">
+      <td>${i+1}</td>
+      <td><b>${s.name}</b></td>
+      <td><span class="pill ok">${s.class}</span></td>
+      <td>${s.number}</td>
+      <td>${s.id}</td>
+      <td>${s.fpTemplate ? `<span class="pill ok">🖐️ ${s.fpTemplate.points.length} pts</span>` : `<span class="pill no">Ma jiro</span>`}</td>
+      <td>
+        <button class="btn sm ghost" onclick="event.stopPropagation();editStudent('${s.id}')">✏️ Edit</button>
+        <button class="btn sm red" onclick="event.stopPropagation();deleteStudent('${s.id}')">🗑️ Delete</button>
+      </td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  $('stuTableWrap').innerHTML = html;
+}
+
+function editStudent(studentId){
+  const s = DB.students.find(x=>x.id === studentId); if(!s) return;
+  openModal(`
+    <div class="m-ico">✏️</div>
+    <h3>Edit arday</h3>
+    <div class="form-grid" style="text-align:left;margin-bottom:22px">
+      <div class="field"><label>Magaca</label><input id="editName" value="${s.name}"></div>
+      <div class="field"><label>Fasalka</label>
+        <select id="editClass">
+          ${['FCS','GRAPHIC DESIGN','VIDEO EDITING','HARDWARE AND SOFTWARE','BASIC COMPUTER','NETWORKING','OPERATING SYSTEM','OTHERS']
+            .map(c=>`<option ${c===s.class?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>Numberka</label><input id="editNumber" value="${s.number}"></div>
+      <div class="field"><label>ID</label><input id="editId" value="${s.id}"></div>
+    </div>
+    <div class="m-actions">
+      <button class="btn" onclick="saveEditStudent('${s.id}')">💾 Save</button>
+      <button class="btn ghost" onclick="closeModal()">↺ Cancel</button>
+    </div>
+  `);
+}
+function saveEditStudent(oldId){
+  const s = DB.students.find(x=>x.id === oldId); if(!s) return;
+  const newId = $('editId').value.trim();
+  if(newId !== oldId && DB.students.some(x=>x.id === newId)){
+    toast('⚠️ ID already jira', 'ID-kan hore ayaa loo isticmaalay.'); return;
+  }
+  s.name = $('editName').value.trim();
+  s.class = $('editClass').value;
+  s.number = $('editNumber').value.trim();
+  s.id = newId;
+  DB.save(); closeModal(); renderStudentsTable();
+  toast('✅ La cusboonaysiiyay', 'Xogta ardayga si guul leh ayaa loo beddelay.');
+}
+function deleteStudent(studentId){
+  openModal(`
+    <div class="m-ico" style="background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.4)">🗑️</div>
+    <h3>Ma tirtirtaa ardayga?</h3>
+    <p>Xogta ardaygan oo dhan (attendance, lacag, iyo fingerprint) waa la tirtiri doonaa. Ma hubtaa?</p>
+    <div class="m-actions">
+      <button class="btn red" onclick="confirmDeleteStudent('${studentId}')">🗑️ Haa, tirtir</button>
+      <button class="btn ghost" onclick="closeModal()">↺ Maya</button>
+    </div>
+  `);
+}
+function confirmDeleteStudent(studentId){
+  DB.students = DB.students.filter(s=>s.id !== studentId);
+  DB.attendance = DB.attendance.filter(a=>a.studentId !== studentId);
+  DB.payments = DB.payments.filter(p=>p.studentId !== studentId);
+  DB.pendingPayments = DB.pendingPayments.filter(p=>p.studentId !== studentId);
+  DB.save(); closeModal(); renderStudentsTable();
+  toast('🗑️ La tirtiray', 'Ardayga iyo xogtiisa waa la tirtiray.');
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init(){
+  initPads();
+
+  if(location.hash === '#admin'){
+    $('studentPortal').classList.add('hidden');
+    if(isAdminLoggedIn()) showAdminPortal();
+    else {
+      $('adminLogin').classList.remove('hidden');
+      $('adminTopBtn').textContent = '← Ardayga';
+      $('adminTopBtn').classList.add('active');
+    }
+  }
+
+  $('adminPass').addEventListener('keydown', e=>{ if(e.key === 'Enter') adminLogin(); });
+  $('adminUser').addEventListener('keydown', e=>{ if(e.key === 'Enter') adminLogin(); });
+
+  if(DB.students.length === 0){
+    DB.students = [
+      { name:'Ahmed Ali', class:'FCS', number:'0611111111', id:'STD-001', fpTemplate:null, registeredAt:new Date().toISOString() },
+      { name:'Hodan Yusuf', class:'GRAPHIC DESIGN', number:'0622222222', id:'STD-002', fpTemplate:null, registeredAt:new Date().toISOString() },
+      { name:'Mohamed Omar', class:'NETWORKING', number:'0633333333', id:'STD-003', fpTemplate:null, registeredAt:new Date().toISOString() }
+    ];
+    DB.save();
+  }
+})();
+</script>
+</body>
+</html>
